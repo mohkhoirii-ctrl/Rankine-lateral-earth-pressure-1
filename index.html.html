@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rankine Lateral Earth Pressure Diagram - Demonstration Program</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --blue: #2563eb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #f8fafc, #eef2ff);
+      color: var(--ink);
+    }
+
+    header {
+      padding: 28px 32px 14px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 8px auto 0;
+      max-width: 1050px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .creditBox {
+      max-width: 1050px;
+      margin: 16px auto 0;
+      padding: 14px 18px;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      line-height: 1.5;
+      color: #1e3a8a;
+      font-size: 14px;
+    }
+
+    .creditBox b { color: #111827; }
+
+    main {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+      padding: 20px 28px 32px;
+      max-width: 1650px;
+      margin: auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(209, 213, 219, 0.75);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel, .output { padding: 20px; }
+
+    .panel h2, .output h2 {
+      font-size: 18px;
+      margin: 0 0 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #374151;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .field { margin-bottom: 12px; }
+
+    button {
+      width: 100%;
+      border: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--blue);
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    button:hover { filter: brightness(0.94); }
+
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 14px;
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px dashed var(--line);
+    }
+
+    .warn {
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 13px;
+      min-height: 82px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .metric .value {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .metric .unit {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .chartTriple {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .chartBox {
+      min-height: 500px;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .chartCanvas {
+      width: 100% !important;
+      height: 460px !important;
+    }
+
+    .bottomSection {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 520px;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 9px 10px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f3f4f6;
+      z-index: 1;
+      font-weight: 800;
+    }
+
+    .formula {
+      padding: 14px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    footer {
+      max-width: 1650px;
+      margin: -12px auto 32px;
+      padding: 0 28px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @media (max-width: 1400px) {
+      .chartTriple { grid-template-columns: 1fr; }
+      .chartCanvas { height: 360px !important; }
+      .chartBox { min-height: 400px; }
+    }
+
+    @media (max-width: 1100px) {
+      main { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      header { padding: 22px 16px 8px; }
+      main { padding: 14px; }
+      .summary { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Rankine Lateral Earth Pressure Diagram</h1>
+    <p>
+      Enter the soil parameters, wall height, groundwater table, and uniform surcharge.
+      This web-based demonstration program automatically calculates lateral earth pressure under
+      <b>at-rest</b>, <b>active</b>, or <b>passive</b> conditions using the Rankine method.
+      The results are displayed as three separate diagrams: <b>effective lateral earth pressure</b>,
+      <b>pore water pressure</b>, and <b>total lateral pressure</b>.
+    </p>
+    <div class="creditBox">
+      <b>Demonstration program developed by Mohamad Khoiri, Ph.D.</b><br>
+      Department of Civil Infrastructure Engineering, Institut Teknologi Sepuluh Nopember (ITS).<br>
+      Prepared as part of the <b>INTERNATIONAL ONLINE CLASSROOM: TRANS-BOUNDARY GEOTECHNICAL STUDIES (ITS - UTHM) 2026</b>.
+    </div>
+  </header>
+
+  <main>
+    <section class="card panel">
+      <h2>Input Data</h2>
+
+      <div class="field">
+        <label for="H">1. Wall height, H (m)</label>
+        <input id="H" type="number" value="6" min="0.1" step="0.1" />
+      </div>
+
+      <div class="field">
+        <label for="mode">2. Earth pressure condition</label>
+        <select id="mode">
+          <option value="active">Active, Ka</option>
+          <option value="atrest">At-rest, K0</option>
+          <option value="passive">Passive, Kp</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="gamma">3. Unsaturated unit weight, γ (kN/m³)</label>
+        <input id="gamma" type="number" value="18" step="0.1" />
+      </div>
+
+      <div class="field">
+        <label for="gammaSat">4. Saturated unit weight, γsat (kN/m³)</label>
+        <input id="gammaSat" type="number" value="20" step="0.1" />
+      </div>
+
+      <div class="field">
+        <label for="phi">5. Internal friction angle, φ (degree)</label>
+        <input id="phi" type="number" value="30" min="0" max="45" step="0.1" />
+      </div>
+
+      <div class="field">
+        <label for="c">6. Cohesion, c (kPa)</label>
+        <input id="c" type="number" value="0" min="0" step="0.1" />
+      </div>
+
+      <div class="field">
+        <label for="q">7. Uniform surcharge, q (kPa)</label>
+        <input id="q" type="number" value="10" min="0" step="0.1" />
+      </div>
+
+      <div class="field">
+        <label for="zw">8. Groundwater depth from ground surface, zw (m)</label>
+        <input id="zw" type="number" value="3" min="0" step="0.1" />
+      </div>
+
+      <div class="field">
+        <label for="gammaW">9. Unit weight of water, γw (kN/m³)</label>
+        <input id="gammaW" type="number" value="9.81" step="0.01" />
+      </div>
+
+      <div class="field">
+        <label for="nPoints">10. Number of diagram points</label>
+        <input id="nPoints" type="number" value="41" min="11" max="201" step="10" />
+      </div>
+
+      <button onclick="calculateAndDraw()">Calculate & Draw Diagrams</button>
+
+      <div class="note">
+        <b>Main assumptions:</b> horizontal ground surface, vertical wall, Rankine earth pressure theory,
+        hydrostatic water pressure, homogeneous soil layer, and results per meter length of wall.
+        Cohesion is included using the simplified Rankine c-φ formulation.
+      </div>
+
+      <div class="warn" id="warningBox"></div>
+    </section>
+
+    <section class="card output">
+      <h2>Calculation Results</h2>
+
+      <div class="summary">
+        <div class="metric">
+          <div class="label">Selected coefficient</div>
+          <div class="value" id="Kval">-</div>
+          <div class="unit" id="Klabel">-</div>
+        </div>
+        <div class="metric">
+          <div class="label">Total pressure at wall base</div>
+          <div class="value" id="sigmaBase">-</div>
+          <div class="unit">kPa</div>
+        </div>
+        <div class="metric">
+          <div class="label">Total lateral resultant</div>
+          <div class="value" id="Ptotal">-</div>
+          <div class="unit">kN/m</div>
+        </div>
+        <div class="metric">
+          <div class="label">Total resultant location from base</div>
+          <div class="value" id="ybar">-</div>
+          <div class="unit">m</div>
+        </div>
+      </div>
+
+      <div class="chartTriple">
+        <div class="chartBox">
+          <canvas id="effChart" class="chartCanvas"></canvas>
+        </div>
+        <div class="chartBox">
+          <canvas id="waterChart" class="chartCanvas"></canvas>
+        </div>
+        <div class="chartBox">
+          <canvas id="totalChart" class="chartCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="bottomSection">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>z<br>(m)</th>
+                <th>σ'v + q<br>(kPa)</th>
+                <th>σ'h effective lateral<br>(kPa)</th>
+                <th>u<sub>w</sub><br>water pressure<br>(kPa)</th>
+                <th>σh total<br>lateral pressure<br>(kPa)</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="formula" id="formulaBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    This program is intended for teaching, classroom demonstration, and preliminary geotechnical learning purposes.
+    Engineering design should be verified using appropriate standards, site investigation data, and professional judgment.
+  </footer>
+
+  <script>
+    let effChart, waterChart, totalChart;
+
+    function degToRad(deg) {
+      return deg * Math.PI / 180;
+    }
+
+    function fmt(x, digits = 2) {
+      if (!Number.isFinite(x)) return '-';
+      return Number(x).toFixed(digits);
+    }
+
+    function coefficient(phiDeg, mode) {
+      const phi = degToRad(phiDeg);
+      const sinPhi = Math.sin(phi);
+      const Ka = (1 - sinPhi) / (1 + sinPhi);
+      const Kp = (1 + sinPhi) / (1 - sinPhi);
+      const K0 = 1 - sinPhi;
+
+      if (mode === 'active') return { K: Ka, label: 'Ka - active earth pressure', symbol: 'Ka' };
+      if (mode === 'passive') return { K: Kp, label: 'Kp - passive earth pressure', symbol: 'Kp' };
+      return { K: K0, label: 'K0 - at-rest earth pressure', symbol: 'K0' };
+    }
+
+    function verticalEffectiveStress(z, H, zw, gamma, gammaSat, gammaW) {
+      if (zw >= H || z <= zw) return gamma * z;
+      const gammaSub = gammaSat - gammaW;
+      return gamma * zw + gammaSub * (z - zw);
+    }
+
+    function waterPressure(z, zw, gammaW) {
+      if (z <= zw) return 0;
+      return gammaW * (z - zw);
+    }
+
+    function lateralEffectiveStress(K, sigmaVeff, q, c, mode) {
+      if (mode === 'active') return Math.max(0, K * (sigmaVeff + q) - 2 * c * Math.sqrt(K));
+      if (mode === 'passive') return K * (sigmaVeff + q) + 2 * c * Math.sqrt(K);
+      return K * (sigmaVeff + q);
+    }
+
+    function integrateTrapezoid(points, keyX, keyY) {
+      let area = 0;
+      for (let i = 1; i < points.length; i++) {
+        const x1 = points[i - 1][keyX];
+        const x2 = points[i][keyX];
+        const y1 = points[i - 1][keyY];
+        const y2 = points[i][keyY];
+        area += 0.5 * (y1 + y2) * (x2 - x1);
+      }
+      return area;
+    }
+
+    function integrateMomentFromBase(points, H, pressureKey) {
+      let M = 0;
+      for (let i = 1; i < points.length; i++) {
+        const z1 = points[i - 1].z;
+        const z2 = points[i].z;
+        const p1 = points[i - 1][pressureKey];
+        const p2 = points[i][pressureKey];
+        const dz = z2 - z1;
+        const zm = 0.5 * (z1 + z2);
+        const pm = 0.5 * (p1 + p2);
+        M += pm * (H - zm) * dz;
+      }
+      return M;
+    }
+
+    function commonChartOptions(titleText, xAxisMax, xStepSize) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        parsing: false,
+        plugins: {
+          title: {
+            display: true,
+            text: titleText,
+            font: { size: 14, weight: 'bold' }
+          },
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return `${fmt(context.parsed.x, 2)} kPa at z = ${fmt(context.parsed.y, 2)} m`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            type: 'linear',
+            position: 'top',
+            title: {
+              display: true,
+              text: 'Lateral pressure, σh (kPa)',
+              color: '#111827',
+              font: { size: 12, weight: 'bold' }
+            },
+            min: 0,
+            max: xAxisMax,
+            beginAtZero: true,
+            ticks: {
+              display: true,
+              autoSkip: false,
+              stepSize: xStepSize,
+              color: '#111827',
+              font: { size: 11, weight: 'bold' },
+              callback: function(value) { return value; }
+            },
+            grid: {
+              display: true,
+              drawOnChartArea: true,
+              drawTicks: true,
+              color: 'rgba(31, 41, 55, 0.18)',
+              lineWidth: 1
+            },
+            border: {
+              display: true,
+              color: '#111827',
+              width: 1.5
+            }
+          },
+          y: {
+            title: {
+              display: true,
+              text: 'Depth, z (m)'
+            },
+            reverse: true,
+            beginAtZero: true,
+            grid: { color: '#e5e7eb' }
+          }
+        }
+      };
+    }
+
+    function createResultantArrowPlugin(Pvalue, yFromBase, H, xAxisMax, lineColor, labelText) {
+      return {
+        id: 'resultantArrow_' + Math.random().toString(36).slice(2, 9),
+        afterDatasetsDraw(chart) {
+          const { ctx, chartArea, scales } = chart;
+          const xScale = scales.x;
+          const yScale = scales.y;
+
+          if (!(Pvalue > 0)) return;
+
+          const zResult = H - yFromBase;
+          const y = yScale.getPixelForValue(zResult);
+          const xLeft = xScale.getPixelForValue(0);
+          const xRight = xScale.getPixelForValue(xAxisMax * 0.72);
+
+          if (y < chartArea.top || y > chartArea.bottom) return;
+
+          ctx.save();
+          ctx.strokeStyle = lineColor;
+          ctx.fillStyle = lineColor;
+          ctx.lineWidth = 2.3;
+
+          ctx.beginPath();
+          ctx.moveTo(xRight, y);
+          ctx.lineTo(xLeft + 10, y);
+          ctx.stroke();
+
+          const head = 8;
+          ctx.beginPath();
+          ctx.moveTo(xLeft + 10, y);
+          ctx.lineTo(xLeft + 10 + head, y - head * 0.6);
+          ctx.lineTo(xLeft + 10 + head, y + head * 0.6);
+          ctx.closePath();
+          ctx.fill();
+
+          const textX = xScale.getPixelForValue(xAxisMax * 0.20);
+          ctx.font = 'bold 11px Arial';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`${labelText} = ${fmt(Pvalue, 2)} kN/m`, textX, y - 8);
+          ctx.font = '11px Arial';
+          ctx.fillText(`location = ${fmt(yFromBase, 2)} m from base`, textX, y + 16);
+          ctx.restore();
+        }
+      };
+    }
+
+    function buildLineChart(canvasId, datasetLabel, titleText, dataPoints, color, xAxisMax, xStepSize, extraPlugins = []) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      return new Chart(ctx, {
+        type: 'line',
+        plugins: extraPlugins,
+        data: {
+          datasets: [{
+            label: datasetLabel,
+            data: dataPoints,
+            borderColor: color,
+            backgroundColor: 'transparent',
+            fill: false,
+            tension: 0,
+            pointRadius: 0,
+            borderWidth: 2.8
+          }]
+        },
+        options: commonChartOptions(titleText, xAxisMax, xStepSize)
+      });
+    }
+
+    function calculateAndDraw() {
+      const H = Number(document.getElementById('H').value);
+      const gamma = Number(document.getElementById('gamma').value);
+      const gammaSat = Number(document.getElementById('gammaSat').value);
+      const phi = Number(document.getElementById('phi').value);
+      const c = Number(document.getElementById('c').value);
+      const q = Number(document.getElementById('q').value);
+      let zw = Number(document.getElementById('zw').value);
+      const gammaW = Number(document.getElementById('gammaW').value);
+      const nPoints = Math.max(11, Math.round(Number(document.getElementById('nPoints').value)));
+      const mode = document.getElementById('mode').value;
+
+      const warning = [];
+      if (H <= 0) warning.push('Wall height must be greater than zero.');
+      if (gammaSat <= gammaW) warning.push('γsat should be greater than γw so that submerged unit weight remains positive.');
+      if (phi < 0 || phi >= 90) warning.push('The value of φ is not realistic. A typical range for granular soils is approximately 20°–45°.');
+      if (zw < 0) zw = 0;
+      if (zw > H) warning.push('The groundwater table is below the wall base; therefore, water pressure is ignored within the wall height.');
+      if (mode === 'atrest' && c > 0) warning.push('For at-rest condition, the program uses σ\'h = K0(σ\'v + q), without cohesion reduction.');
+      if (mode === 'active' && c > 0) warning.push('Cohesive soil may develop a tension crack zone. Negative active pressure is truncated to zero.');
+
+      document.getElementById('warningBox').innerHTML = warning.length
+        ? '<b>Notes:</b><br>' + warning.join('<br>')
+        : '<b>Status:</b> Input data are valid. Results may be used for classroom demonstration and preliminary learning.';
+
+      const { K, label, symbol } = coefficient(phi, mode);
+      const points = [];
+
+      for (let i = 0; i < nPoints; i++) {
+        const z = H * i / (nPoints - 1);
+        const svEff = verticalEffectiveStress(z, H, zw, gamma, gammaSat, gammaW);
+        const svPlusQ = svEff + q;
+        const u = waterPressure(z, zw, gammaW);
+        const lateralEff = lateralEffectiveStress(K, svEff, q, c, mode);
+        const total = lateralEff + u;
+        points.push({ z, svEff, svPlusQ, lateralEff, water: u, total });
+      }
+
+      const P_eff = integrateTrapezoid(points, 'z', 'lateralEff');
+      const M_eff = integrateMomentFromBase(points, H, 'lateralEff');
+      const y_eff = P_eff > 0 ? M_eff / P_eff : 0;
+
+      const P_w = integrateTrapezoid(points, 'z', 'water');
+      const M_w = integrateMomentFromBase(points, H, 'water');
+      const y_w = P_w > 0 ? M_w / P_w : 0;
+
+      const P_total = integrateTrapezoid(points, 'z', 'total');
+      const M_total = integrateMomentFromBase(points, H, 'total');
+      const y_total = P_total > 0 ? M_total / P_total : 0;
+      const sigmaBase = points[points.length - 1].total;
+
+      document.getElementById('Kval').textContent = fmt(K, 3);
+      document.getElementById('Klabel').textContent = label;
+      document.getElementById('sigmaBase').textContent = fmt(sigmaBase, 2);
+      document.getElementById('Ptotal').textContent = fmt(P_total, 2);
+      document.getElementById('ybar').textContent = fmt(y_total, 2);
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      const displayStep = Math.max(1, Math.floor(points.length / 15));
+      points.forEach((p, idx) => {
+        if (idx % displayStep === 0 || idx === points.length - 1) {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${fmt(p.z, 2)}</td>
+            <td>${fmt(p.svPlusQ, 2)}</td>
+            <td>${fmt(p.lateralEff, 2)}</td>
+            <td>${fmt(p.water, 2)}</td>
+            <td><b>${fmt(p.total, 2)}</b></td>
+          `;
+          tbody.appendChild(row);
+        }
+      });
+
+      const formulaK = mode === 'active'
+        ? 'Ka = (1 - sinφ) / (1 + sinφ)'
+        : mode === 'passive'
+          ? 'Kp = (1 + sinφ) / (1 - sinφ)'
+          : 'K0 = 1 - sinφ';
+
+      const formulaLateral = mode === 'active'
+        ? 'σ\'h = Ka(σ\'v + q) - 2c√Ka, where negative pressure is truncated to zero.'
+        : mode === 'passive'
+          ? 'σ\'h = Kp(σ\'v + q) + 2c√Kp.'
+          : 'σ\'h = K0(σ\'v + q).';
+
+      document.getElementById('formulaBox').innerHTML = `
+        <b>Equations used in the program</b><br>
+        1. <b>Earth pressure coefficient:</b> ${formulaK}.<br>
+        2. <b>Effective vertical stress plus surcharge:</b><br>
+        &nbsp;&nbsp;&nbsp;For z ≤ zw: σ'v + q = γz + q.<br>
+        &nbsp;&nbsp;&nbsp;For z &gt; zw: σ'v + q = γzw + (γsat - γw)(z - zw) + q.<br>
+        3. <b>Effective lateral pressure:</b> ${formulaLateral}<br>
+        4. <b>Water pressure:</b> uw = 0 for z ≤ zw, and uw = γw(z - zw) for z &gt; zw.<br>
+        5. <b>Total lateral pressure:</b> σh,total = σ'h + uw.<br>
+        6. <b>Resultant force of each pressure diagram:</b> calculated as the area under the pressure-depth diagram. The resultant location from the wall base is calculated as ȳ = M<sub>base</sub> / P.
+      `;
+
+      const maxPressure = Math.max(
+        ...points.map(p => p.total),
+        ...points.map(p => p.lateralEff),
+        ...points.map(p => p.water),
+        1
+      );
+      const xAxisMax = Math.ceil(maxPressure * 1.10 / 10) * 10;
+      const xStepSize = xAxisMax <= 50 ? 5 : xAxisMax <= 100 ? 10 : xAxisMax <= 250 ? 25 : xAxisMax <= 500 ? 50 : 100;
+
+      if (effChart) effChart.destroy();
+      if (waterChart) waterChart.destroy();
+      if (totalChart) totalChart.destroy();
+
+      const dataLateralEff = points.map(p => ({ x: p.lateralEff, y: p.z }));
+      const dataWater = points.map(p => ({ x: p.water, y: p.z }));
+      const dataTotal = points.map(p => ({ x: p.total, y: p.z }));
+
+      effChart = buildLineChart(
+        'effChart',
+        "σ'h effective lateral pressure",
+        `Effective Lateral Pressure Diagram (${symbol})`,
+        dataLateralEff,
+        '#2563eb',
+        xAxisMax,
+        xStepSize,
+        [createResultantArrowPlugin(P_eff, y_eff, H, xAxisMax, '#2563eb', 'P effective')]
+      );
+
+      waterChart = buildLineChart(
+        'waterChart',
+        'uw water pressure',
+        'Water Pressure Diagram',
+        dataWater,
+        '#0891b2',
+        xAxisMax,
+        xStepSize,
+        [createResultantArrowPlugin(P_w, y_w, H, xAxisMax, '#0891b2', 'P water')]
+      );
+
+      totalChart = buildLineChart(
+        'totalChart',
+        'σh total lateral pressure',
+        `Total Lateral Pressure Diagram (${symbol})`,
+        dataTotal,
+        '#dc2626',
+        xAxisMax,
+        xStepSize,
+        [createResultantArrowPlugin(P_total, y_total, H, xAxisMax, '#dc2626', 'P total')]
+      );
+    }
+
+    calculateAndDraw();
+  </script>
+</body>
+</html>
